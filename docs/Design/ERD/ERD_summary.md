@@ -6,7 +6,7 @@ This document explains the physical ERD (26 tables, 9 modules). For each table i
 - PK = primary key, FK = foreign key, UK = unique.
 - All money columns are `decimal(18,2)`, never float or double (NFR-7).
 - All timestamps are stored in UTC. The "day" for limits is computed in Africa/Cairo (D-13).
-- A balance is never stored. It is the sum of `ledger_entries` (FR-5, US-07).
+- A balance is never stored. Available balance = SUM(`available_delta`) and held balance = SUM(`held_delta`) of the wallet's `ledger_entries` (FR-5, US-07).
 - Between modules, the code refers to other modules by id only. Whether these are real database FKs is still to be decided (see section 4).
 ---
  
@@ -43,7 +43,8 @@ This document explains the physical ERD (26 tables, 9 modules). For each table i
 | wallet_id | uuid | FK | Wallet that is affected |
 | payment_id | uuid | FK | Payment that caused it. Null for top-ups |
 | type | string | | TOPUP, HOLD, RELEASE, CHARGE, FEE_INCOME, COMMISSION, REFUND |
-| amount | decimal | | Amount of the movement |
+| available_delta | decimal | | Change to the available balance (positive or negative) |
+| held_delta | decimal | | Change to the held balance (positive or negative) |
 | created_at | timestamp | | When it happened (UTC) |
  
 ---
@@ -434,8 +435,8 @@ Format: parent **relation** child (cardinality). Cardinality reads from the pare
 ## 4. Open points and risks
  
 - **Pending decisions:** login credentials on `accounts` (D-20) and `bill_inquiries.expires_at` (D-21) are not final.
-- **PayLink system wallet:** fee income and refunds after Completed need a PayLink wallet. Only the SYSTEM role hints at it today. This needs a decision.
-- **Sign rules for the ledger:** the document does not yet say how HOLD, RELEASE and CHARGE change available versus held balance. Write this down before coding the balance calculation.
+- **PayLink system wallet (decided, D-22):** fee income and refunds after Completed need a PayLink wallet. A seeded SYSTEM account with its own wallet receives FEE_INCOME and pays COMMISSION and post-Completed REFUND.
+- **Sign rules for the ledger (decided, D-22):** each row stores `available_delta` and `held_delta`. HOLD is -/+, RELEASE is +/-, CHARGE is 0/-, TOPUP is +/0. The hold locks the wallet row, checks both sums, then inserts the row in one transaction.
 - **Cross-module foreign keys:** real database FKs between modules weaken the modular monolith and make the later event-driven split harder (NFR-4). Decide between real FKs and stored ids only.
 - **Index needed:** the daily-limit query needs an index on `payments (customer_id, created_at)` to support 100 payments per second (NFR-2).
 - **Composite unique keys and indexes** cannot be drawn in Mermaid. They must be written in the migration scripts.

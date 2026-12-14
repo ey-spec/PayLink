@@ -17,7 +17,8 @@ erDiagram
     uuid wallet_id FK
     uuid payment_id FK "nullable, null for top-ups"
     string type "TOPUP, HOLD, RELEASE, CHARGE, FEE_INCOME, COMMISSION, REFUND"
-    decimal amount "decimal(18,2), append-only"
+    decimal available_delta "decimal(18,2), change to available balance, append-only"
+    decimal held_delta "decimal(18,2), change to held balance, append-only"
     timestamp created_at "UTC"
   }
 

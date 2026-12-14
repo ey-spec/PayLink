@@ -29,7 +29,8 @@ namespace AccountsAndWallet {
     +UUID id
     +UUID walletId
     +LedgerEntryType type
-    +Decimal amount
+    +Decimal availableDelta
+    +Decimal heldDelta
     +UUID paymentId
     +DateTime createdAt
   }
