@@ -8,6 +8,7 @@ public class Account
     public AccountRole Role { get; private set; }
     public VerificationLevel Level { get; private set; }
     public DateTime CreatedAt { get; private set; }
+    public string? PasswordHash { get; private set; } // null for the SYSTEM account
 
     private Account() { } // used by EF Core only
 
@@ -20,4 +21,6 @@ public class Account
         Level = VerificationLevel.Basic; // US-01: every new account starts Basic
         CreatedAt = DateTime.UtcNow;
     }
+
+    public void SetPasswordHash(string hash) => PasswordHash = hash;
 }
