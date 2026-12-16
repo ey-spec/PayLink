@@ -20,5 +20,6 @@ public class AccountConfiguration : IEntityTypeConfiguration<Account>
         builder.Property(a => a.Role).HasColumnName("role").HasConversion<string>().HasMaxLength(20).IsRequired();
         builder.Property(a => a.Level).HasColumnName("level").HasConversion<string>().HasMaxLength(20).IsRequired();
         builder.Property(a => a.CreatedAt).HasColumnName("created_at").IsRequired();
+        builder.Property(a => a.PasswordHash).HasColumnName("password_hash").HasMaxLength(200);
     }
 }
