@@ -18,4 +18,24 @@ public class Biller
         Category = category;
         Active = true;
     }
+
+    // Updates biller details; applies to new payments (US-10).
+    public void UpdateDetails(string code, string name, BillerCategory category)
+    {
+        Code = code;
+        Name = name;
+        Category = category;
+    }
+
+    // Enables or disables the biller; returns true if the state actually changed.
+    public bool SetActive(bool active)
+    {
+        if (Active == active)
+        {
+            return false;
+        }
+
+        Active = active;
+        return true;
+    }
 }

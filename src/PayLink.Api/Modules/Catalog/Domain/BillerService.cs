@@ -20,4 +20,24 @@ public class BillerService
         MaxAmount = maxAmount;
         Active = true;
     }
+
+    // Updates service name and amount range; caller must validate minAmount <= maxAmount.
+    public void Update(string name, decimal minAmount, decimal maxAmount)
+    {
+        Name = name;
+        MinAmount = minAmount;
+        MaxAmount = maxAmount;
+    }
+
+    // Enables or disables the service; returns true if the state actually changed.
+    public bool SetActive(bool active)
+    {
+        if (Active == active)
+        {
+            return false;
+        }
+
+        Active = active;
+        return true;
+    }
 }

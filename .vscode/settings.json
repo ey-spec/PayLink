@@ -6,9 +6,10 @@
             "server": "localhost",
             "port": 5432,
             "driver": "PostgreSQL",
-            "name": "PayLink local",
+            "username": "paylink",
             "database": "paylink",
-            "username": "paylink"
+            "name": "paylink_db"
         }
-    ]
+    ],
+    "dotnet.defaultSolution": "PayLink.slnx"
 }
