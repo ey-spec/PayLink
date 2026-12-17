@@ -23,4 +23,16 @@ public class Account
     }
 
     public void SetPasswordHash(string hash) => PasswordHash = hash;
+
+    // Upgrades a Basic account to Verified (US-02). Returns false if already Verified so the caller can return 200 without changes.
+    public bool UpgradeToVerified()
+    {
+        if (Level == VerificationLevel.Verified)
+        {
+            return false;
+        }
+
+        Level = VerificationLevel.Verified;
+        return true;
+    }
 }

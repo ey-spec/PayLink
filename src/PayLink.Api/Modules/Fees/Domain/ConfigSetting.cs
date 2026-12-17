@@ -14,4 +14,11 @@ public class ConfigSetting
         Value = value;
         UpdatedAt = DateTime.UtcNow;
     }
+
+    // Updates setting value and stamps the UTC update time.
+    public void UpdateValue(string value)
+    {
+        Value = value;
+        UpdatedAt = DateTime.UtcNow;
+    }
 }

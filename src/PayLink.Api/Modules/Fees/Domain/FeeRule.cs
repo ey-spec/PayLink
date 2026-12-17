@@ -16,4 +16,11 @@ public class FeeRule
         Type = type;
         Params = paramsJson;
     }
+
+    // Replaces the rule type and JSON parameters for an existing service fee rule.
+    public void Update(FeeRuleType type, string paramsJson)
+    {
+        Type = type;
+        Params = paramsJson;
+    }
 }
