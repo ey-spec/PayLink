@@ -11,6 +11,7 @@ using PayLink.Api.Modules.Accounts.Domain;
 using PayLink.Api.Modules.BillerIntegration.Application;
 using PayLink.Api.Modules.Fees.Application;
 using PayLink.Api.Modules.Accounts.Application;
+using PayLink.Api.Modules.Fraud.Application;
 using PayLink.Api.Modules.Payments.Application;
 using PayLink.Api.Modules.Payments.Application.Events;
 
@@ -58,6 +59,7 @@ builder.Services.AddScoped<IPaymentEventPublisher, InProcessPaymentEventPublishe
 builder.Services.AddScoped<PaymentOutcomeService>();
 builder.Services.AddScoped<PaymentService>();
 builder.Services.AddScoped<RefundService>();
+builder.Services.AddScoped<AccountBlockService>();
 
 var app = builder.Build();
 
