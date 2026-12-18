@@ -18,7 +18,8 @@ public sealed record PaymentSettings(
     decimal AgentCommissionRate,
     int VelocityMaxPayments,
     int VelocityWindowSeconds,
-    int VelocityBlockMinutes)
+    int VelocityBlockMinutes,
+    int SettlementSafetyMarginMinutes)
 {
     public static async Task<PaymentSettings> LoadAsync(PayLinkDbContext db, CancellationToken cancellationToken)
     {
@@ -43,6 +44,7 @@ public sealed record PaymentSettings(
             AgentCommissionRate: D("AgentCommissionRate", 0.40m),
             VelocityMaxPayments: I("VelocityMaxPayments", 5),
             VelocityWindowSeconds: I("VelocityWindowSeconds", 60),
-            VelocityBlockMinutes: I("VelocityBlockMinutes", 10));
+            VelocityBlockMinutes: I("VelocityBlockMinutes", 10),
+            SettlementSafetyMarginMinutes: I("SettlementSafetyMarginMinutes", 30));
     }
 }
