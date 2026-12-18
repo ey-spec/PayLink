@@ -14,6 +14,7 @@ using PayLink.Api.Modules.Accounts.Application;
 using PayLink.Api.Modules.Fraud.Application;
 using PayLink.Api.Modules.Payments.Application;
 using PayLink.Api.Modules.Payments.Application.Events;
+using PayLink.Api.Modules.Reconciliation.Application;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -61,6 +62,9 @@ builder.Services.AddScoped<PaymentService>();
 builder.Services.AddScoped<RefundService>();
 builder.Services.AddScoped<AccountBlockService>();
 builder.Services.AddScoped<TopUpNetCallbackService>();
+builder.Services.AddSingleton<ISettlementFileParser, CsvSettlementFileParser>();
+builder.Services.AddSingleton<ISettlementFileParser, JsonSettlementFileParser>();
+builder.Services.AddScoped<ReconciliationService>();
 
 var app = builder.Build();
 

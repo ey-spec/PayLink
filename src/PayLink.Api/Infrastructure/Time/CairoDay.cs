@@ -13,9 +13,13 @@ public static class CairoDay
         DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(utcNow, Cairo));
 
     // [start, end) of the Cairo day that contains utcNow, expressed in UTC.
-    public static (DateTime StartUtc, DateTime EndUtc) BoundsUtc(DateTime utcNow)
+    public static (DateTime StartUtc, DateTime EndUtc) BoundsUtc(DateTime utcNow) =>
+        BoundsUtc(Today(utcNow));
+
+    // [start, end) of a specific Cairo calendar date, expressed in UTC (D-13, US-38).
+    public static (DateTime StartUtc, DateTime EndUtc) BoundsUtc(DateOnly cairoDate)
     {
-        var startLocal = TimeZoneInfo.ConvertTimeFromUtc(utcNow, Cairo).Date;
+        var startLocal = cairoDate.ToDateTime(TimeOnly.MinValue);
         return (LocalToUtc(startLocal), LocalToUtc(startLocal.AddDays(1)));
     }
 
