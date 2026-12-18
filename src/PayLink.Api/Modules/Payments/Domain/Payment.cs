@@ -31,4 +31,18 @@ public class Payment
         State = PaymentState.Initiated;
         CreatedAt = DateTime.UtcNow;
     }
+
+    // State pattern entry point: the ONLY way to change State. Asks the current state if the move is legal (FR-11).
+    // Returns the history row; the caller adds it to the DbContext so support can see every move (US-35).
+    public PaymentStateChange TransitionTo(PaymentState next, string reason)
+    {
+        if (!PaymentStateBase.For(State).CanMoveTo(next))
+        {
+            throw new InvalidPaymentTransitionException(State, next);
+        }
+
+        var change = new PaymentStateChange(Id, State, next, reason);
+        State = next;
+        return change;
+    }
 }

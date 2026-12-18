@@ -34,7 +34,12 @@ public sealed class FeesAndSettingsController : ControllerBase
             ["RetryDelaysMinutes"] = "1,5,15",
             ["AgentCommissionRate"] = "0.40",
             ["SettlementSafetyMarginHours"] = "24",
-            ["InquiryExpiryMinutes"] = "10"
+            ["InquiryExpiryMinutes"] = "10",
+            ["SinglePaymentMin"] = "5.00",
+            ["SinglePaymentMax"] = "10000.00",
+            ["VelocityMaxPayments"] = "5",
+            ["VelocityWindowSeconds"] = "60",
+            ["VelocityBlockMinutes"] = "10"
         };
 
     public FeesAndSettingsController(PayLinkDbContext db)
@@ -262,7 +267,9 @@ public sealed class FeesAndSettingsController : ControllerBase
     private static bool IsValidSettingValue(string key, string value)
     {
         if (key.Equals("DailyLimitBasic", StringComparison.OrdinalIgnoreCase) ||
-            key.Equals("DailyLimitVerified", StringComparison.OrdinalIgnoreCase))
+            key.Equals("DailyLimitVerified", StringComparison.OrdinalIgnoreCase) ||
+            key.Equals("SinglePaymentMin", StringComparison.OrdinalIgnoreCase) ||
+            key.Equals("SinglePaymentMax", StringComparison.OrdinalIgnoreCase))
         {
             return decimal.TryParse(value, out var amount) && amount > 0m;
         }
@@ -274,7 +281,10 @@ public sealed class FeesAndSettingsController : ControllerBase
 
         if (key.Equals("BillerTimeoutSeconds", StringComparison.OrdinalIgnoreCase) ||
             key.Equals("SettlementSafetyMarginHours", StringComparison.OrdinalIgnoreCase) ||
-            key.Equals("InquiryExpiryMinutes", StringComparison.OrdinalIgnoreCase))
+            key.Equals("InquiryExpiryMinutes", StringComparison.OrdinalIgnoreCase) ||
+            key.Equals("VelocityMaxPayments", StringComparison.OrdinalIgnoreCase) ||
+            key.Equals("VelocityWindowSeconds", StringComparison.OrdinalIgnoreCase) ||
+            key.Equals("VelocityBlockMinutes", StringComparison.OrdinalIgnoreCase))
         {
             return int.TryParse(value, out var number) && number > 0;
         }
