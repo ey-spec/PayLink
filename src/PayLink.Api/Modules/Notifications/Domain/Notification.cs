@@ -22,4 +22,8 @@ public class Notification
         Body = body;
         Status = NotificationStatus.Pending;
     }
+
+    public void MarkDelivered() => Status = NotificationStatus.Delivered;
+
+    public void MarkUndelivered() => Status = NotificationStatus.Undelivered;
 }
