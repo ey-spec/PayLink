@@ -33,7 +33,8 @@ public sealed class FeesAndSettingsController : ControllerBase
             ["BillerTimeoutSeconds"] = "10",
             ["RetryDelaysMinutes"] = "1,5,15",
             ["AgentCommissionRate"] = "0.40",
-            ["SettlementSafetyMarginHours"] = "24"
+            ["SettlementSafetyMarginHours"] = "24",
+            ["InquiryExpiryMinutes"] = "10"
         };
 
     public FeesAndSettingsController(PayLinkDbContext db)
@@ -272,7 +273,8 @@ public sealed class FeesAndSettingsController : ControllerBase
         }
 
         if (key.Equals("BillerTimeoutSeconds", StringComparison.OrdinalIgnoreCase) ||
-            key.Equals("SettlementSafetyMarginHours", StringComparison.OrdinalIgnoreCase))
+            key.Equals("SettlementSafetyMarginHours", StringComparison.OrdinalIgnoreCase) ||
+            key.Equals("InquiryExpiryMinutes", StringComparison.OrdinalIgnoreCase))
         {
             return int.TryParse(value, out var number) && number > 0;
         }
