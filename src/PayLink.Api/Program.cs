@@ -8,6 +8,11 @@ using Microsoft.EntityFrameworkCore;
 using PayLink.Api.Infrastructure.Auth;
 using PayLink.Api.Infrastructure.Persistence;
 using PayLink.Api.Modules.Accounts.Domain;
+using PayLink.Api.Modules.BillerIntegration.Application;
+using PayLink.Api.Modules.Fees.Application;
+using PayLink.Api.Modules.Accounts.Application;
+using PayLink.Api.Modules.Payments.Application;
+using PayLink.Api.Modules.Payments.Application.Events;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -27,6 +32,31 @@ builder.Services
         JwtAuthenticationHandler.SchemeName,
         _ => { });
 builder.Services.AddAuthorization();
+
+// Fee Strategy: one registration per fee rule type. FeeCalculator receives all of them.
+builder.Services.AddSingleton<IFeeStrategy, FixedFeeStrategy>();
+builder.Services.AddSingleton<IFeeStrategy, PercentageFeeStrategy>();
+builder.Services.AddSingleton<IFeeStrategy, TieredFeeStrategy>();
+builder.Services.AddSingleton<FeeCalculator>();
+
+// Biller Factory. Real adapters get registered here later, one line each.
+builder.Services.AddSingleton<IBillerGatewayFactory, BillerGatewayFactory>();
+
+// TEMPORARY: fake adapters for development only. Use the codes you seeded in billers.code. Remove later.
+if (builder.Environment.IsDevelopment())
+{
+    builder.Services.AddSingleton<IBillerGateway>(new FakeBillerGateway("ELECTROCO"));
+    builder.Services.AddSingleton<IBillerGateway>(new FakeBillerGateway("AQUACO"));
+    builder.Services.AddSingleton<IBillerGateway>(new FakeBillerGateway("TOPUPNET", supportsInquiry: false));
+}
+
+// Payments. Scoped, because they use the DbContext.
+builder.Services.AddScoped<FeeQuoteService>();
+builder.Services.AddScoped<SystemAccountProvider>();
+builder.Services.AddScoped<IPaymentEventHandler, LoggingPaymentEventHandler>(); // TEMPORARY, replaced by Notifications
+builder.Services.AddScoped<IPaymentEventPublisher, InProcessPaymentEventPublisher>();
+builder.Services.AddScoped<PaymentOutcomeService>();
+builder.Services.AddScoped<PaymentService>();
 
 var app = builder.Build();
 
