@@ -18,6 +18,9 @@ public interface IBillerGateway
     // Sends the payment. The reference is stable across retries so the biller can recognise a repeat (D-3).
     // The CALLER enforces the timeout through the token; adapters must honour cancellation.
     Task<BillerPayResult> PayAsync(BillerPayRequest request, CancellationToken cancellationToken);
+
+    // Re-queries an existing payment using the same stable Reference (FR-13, US-29, D-3).
+    Task<BillerPayResult> QueryStatusAsync(BillerStatusQueryRequest request, CancellationToken cancellationToken);
 }
 
 public sealed record BillerInquiryRequest(Guid ServiceId, IReadOnlyDictionary<string, string> InputValues);
@@ -30,6 +33,8 @@ public sealed record BillerInquiryResult(bool Success, decimal BillAmount, strin
 
 public sealed record BillerPayRequest(
     Guid Reference, Guid ServiceId, decimal Amount, IReadOnlyDictionary<string, string> InputValues);
+
+public sealed record BillerStatusQueryRequest(Guid Reference, Guid ServiceId, decimal Amount);
 
 // Status uses PayLink's own vocabulary: the adapter hides every biller-specific code (NFR-4).
 public sealed record BillerPayResult(
