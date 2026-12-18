@@ -57,6 +57,7 @@ builder.Services.AddScoped<IPaymentEventHandler, LoggingPaymentEventHandler>(); 
 builder.Services.AddScoped<IPaymentEventPublisher, InProcessPaymentEventPublisher>();
 builder.Services.AddScoped<PaymentOutcomeService>();
 builder.Services.AddScoped<PaymentService>();
+builder.Services.AddScoped<RefundService>();
 
 var app = builder.Build();
 
