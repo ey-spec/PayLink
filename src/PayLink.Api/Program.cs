@@ -48,6 +48,8 @@ builder.Services.AddSingleton<FeeCalculator>();
 builder.Services.AddScoped<IBillerGatewayFactory, BillerGatewayFactory>();
 builder.Services.AddHttpClient<IBillerGateway, ElectroCoGateway>(client =>
     client.BaseAddress = new Uri(builder.Configuration["Billers:ElectroCo:BaseUrl"] ?? "http://localhost:8081"));
+builder.Services.AddHttpClient<IBillerGateway, ElectroCoV2Gateway>(client =>
+    client.BaseAddress = new Uri(builder.Configuration["Billers:ElectroCoV2:BaseUrl"] ?? "http://localhost:8081"));
 builder.Services.AddHttpClient<IBillerGateway, AquaCoGateway>(client =>
     client.BaseAddress = new Uri(builder.Configuration["Billers:AquaCo:BaseUrl"] ?? "http://localhost:8082"));
 builder.Services.AddHttpClient<IBillerGateway, TopUpNetGateway>(client =>
