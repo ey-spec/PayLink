@@ -60,6 +60,7 @@ builder.Services.AddScoped<PaymentOutcomeService>();
 builder.Services.AddScoped<PaymentService>();
 builder.Services.AddScoped<RefundService>();
 builder.Services.AddScoped<AccountBlockService>();
+builder.Services.AddScoped<TopUpNetCallbackService>();
 
 var app = builder.Build();
 
