@@ -1,13 +1,13 @@
-# PayLink API: what each endpoint does
+# PayLink API Reference
 
-Proposed contract. Only `/health` is built. Field names and status codes are proposals; the behaviour follows the stories and decisions.
+Implemented REST API contract (**38 endpoints**: 37 under `/api/v1` + `/health`).
 
 ## Common rules
 - All paths except `/health` start with `/api/v1`.
-- Role and account id come from the token. A wrong role gets 403, a missing token 401.
-- Money is an exact decimal with 2 places. Times are UTC; the limit day is Africa/Cairo.
-- Errors use Problem Details. 400 invalid input, 404 not found, 409 conflict, 422 valid input that a rule refuses.
-- Every money movement and admin action writes an audit record (US-36).
+- Role and account id come from the JWT Bearer token (`JwtAuthenticationHandler`). A wrong role gets `403`, a missing/invalid token `401`.
+- Money is an exact `decimal` with 2 places. Times are UTC; the daily limit calendar day is `Africa/Cairo`.
+- Errors use RFC 7807 Problem Details (`400` invalid input, `404` not found, `409` conflict, `422` valid input refused by a business rule, `502` biller inquiry failure).
+- Every money movement and admin action writes an `audit_records` row (US-36).
 
 ## 1. Login and accounts
 
@@ -17,10 +17,10 @@ Proposed contract. Only `/health` is built. Field names and status codes are pro
 - Returns 201 with the account id. 409 if the phone is already registered.
 - Agents cannot register customers for them (D-8).
 
-### POST /auth/login (Public, D-20 pending)
+### POST /auth/login (Public, D-20)
 - Takes `phone`, `password`. Returns a token carrying account id and role. 401 on wrong credentials.
 
-### GET /me (any logged-in user, D-20 pending)
+### GET /me (Any authenticated user, D-20)
 - Returns own id, name, phone, role and level.
 
 ### PATCH /admin/accounts/{id}/level (Admin)
@@ -92,8 +92,7 @@ Proposed contract. Only `/health` is built. Field names and status codes are pro
 ### POST /inquiries (Customer, Agent)
 - Takes `serviceId`, input values (for example meter number), and `customerPhone` when an agent asks.
 - Asks the biller for the amount, calculates the fee, saves the quote.
-- Returns `inquiryId`, `billAmount`, `fee`, `total`. No money moves. 502 if the biller fails.
-- Expiry and billers without a bill (TopUpNet, NetCo) are pending D-21.
+- Returns `inquiryId`, `billAmount`, `fee`, `total`, `expiresAt`. No money moves. 502 if the biller fails; 400 for billers without live inquiry (e.g., TopUpNet).
 
 ### POST /payments (Customer, Agent)
 - Takes the `Idempotency-Key` header and `inquiryId`, or `serviceId` and `amount` where there is no bill.
@@ -171,8 +170,8 @@ A failed payment is refunded automatically and needs no endpoint.
 ### GET /admin/reports/daily?date (Admin)
 - Returns payment count and amount, fees, commissions and failures per biller. Zeros for an empty day.
 
-### GET /health (Public, built)
+### GET /health (Public)
 - Returns 200 while the application is running.
 
-## Open issues
-- The callback has no authentication defined, so anyone who knows a reference could complete a payment. Agree on a shared secret.
+## Security note
+- `POST /api/v1/callbacks/topupnet` is currently `[AllowAnonymous]` per D-23; callback shared-secret verification is planned before production deployment.
