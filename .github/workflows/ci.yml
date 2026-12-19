@@ -29,5 +29,38 @@ jobs:
       - name: Lint (format check)
         run: dotnet format PayLink.slnx --verify-no-changes --no-restore
 
-      - name: Test
-        run: dotnet test PayLink.slnx --no-build --configuration Release  
+      - name: Test with coverage
+        run: dotnet test PayLink.slnx --no-build --configuration Release --collect:"XPlat Code Coverage" --results-directory ./TestResults
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: coverage-report
+          path: ./TestResults/**/coverage.cobertura.xml
+
+      - name: Build Docker images
+        run: docker compose build
+
+  deploy-local:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build-and-test
+    runs-on: self-hosted
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Deploy full stack locally
+        run: docker compose up -d --build
+
+      - name: Health check
+        run: |
+          for i in $(seq 1 15); do
+            if curl -fsS http://localhost:8080/health; then
+              echo "PayLink API is healthy."
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Health check failed."
+          exit 1

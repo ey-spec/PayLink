@@ -44,14 +44,20 @@ builder.Services.AddSingleton<IFeeStrategy, PercentageFeeStrategy>();
 builder.Services.AddSingleton<IFeeStrategy, TieredFeeStrategy>();
 builder.Services.AddSingleton<FeeCalculator>();
 
-// Biller Factory + Adapters (one HttpClient-backed adapter per biller; no FakeBillerGateway).
+// Biller Factory + Adapters (each adapter gets its own typed HttpClient so BaseAddresses don't collide).
 builder.Services.AddScoped<IBillerGatewayFactory, BillerGatewayFactory>();
-builder.Services.AddHttpClient<IBillerGateway, ElectroCoGateway>(client =>
+builder.Services.AddHttpClient<ElectroCoGateway>(client =>
     client.BaseAddress = new Uri(builder.Configuration["Billers:ElectroCo:BaseUrl"] ?? "http://localhost:8081"));
-builder.Services.AddHttpClient<IBillerGateway, AquaCoGateway>(client =>
+builder.Services.AddScoped<IBillerGateway>(sp => sp.GetRequiredService<ElectroCoGateway>());
+builder.Services.AddHttpClient<ElectroCoV2Gateway>(client =>
+    client.BaseAddress = new Uri(builder.Configuration["Billers:ElectroCoV2:BaseUrl"] ?? "http://localhost:8081"));
+builder.Services.AddScoped<IBillerGateway>(sp => sp.GetRequiredService<ElectroCoV2Gateway>());
+builder.Services.AddHttpClient<AquaCoGateway>(client =>
     client.BaseAddress = new Uri(builder.Configuration["Billers:AquaCo:BaseUrl"] ?? "http://localhost:8082"));
-builder.Services.AddHttpClient<IBillerGateway, TopUpNetGateway>(client =>
+builder.Services.AddScoped<IBillerGateway>(sp => sp.GetRequiredService<AquaCoGateway>());
+builder.Services.AddHttpClient<TopUpNetGateway>(client =>
     client.BaseAddress = new Uri(builder.Configuration["Billers:TopUpNet:BaseUrl"] ?? "http://localhost:8083"));
+builder.Services.AddScoped<IBillerGateway>(sp => sp.GetRequiredService<TopUpNetGateway>());
 
 // Payments. Scoped, because they use the DbContext.
 builder.Services.AddScoped<FeeQuoteService>();
