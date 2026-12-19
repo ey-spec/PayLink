@@ -9,9 +9,12 @@ using PayLink.Api.Infrastructure.Auth;
 using PayLink.Api.Infrastructure.Persistence;
 using PayLink.Api.Modules.Accounts.Domain;
 using PayLink.Api.Modules.BillerIntegration.Application;
+using PayLink.Api.Modules.BillerIntegration.Application.Adapters;
+using PayLink.Api.Modules.BillerIntegration.Application.Commands;
 using PayLink.Api.Modules.Fees.Application;
 using PayLink.Api.Modules.Accounts.Application;
 using PayLink.Api.Modules.Fraud.Application;
+using PayLink.Api.Modules.Notifications.Application;
 using PayLink.Api.Modules.Payments.Application;
 using PayLink.Api.Modules.Payments.Application.Events;
 using PayLink.Api.Modules.Reconciliation.Application;
@@ -41,27 +44,31 @@ builder.Services.AddSingleton<IFeeStrategy, PercentageFeeStrategy>();
 builder.Services.AddSingleton<IFeeStrategy, TieredFeeStrategy>();
 builder.Services.AddSingleton<FeeCalculator>();
 
-// Biller Factory. Real adapters get registered here later, one line each.
-builder.Services.AddSingleton<IBillerGatewayFactory, BillerGatewayFactory>();
-
-// TEMPORARY: fake adapters for development only. Use the codes you seeded in billers.code. Remove later.
-if (builder.Environment.IsDevelopment())
-{
-    builder.Services.AddSingleton<IBillerGateway>(new FakeBillerGateway("ELECTROCO"));
-    builder.Services.AddSingleton<IBillerGateway>(new FakeBillerGateway("AQUACO"));
-    builder.Services.AddSingleton<IBillerGateway>(new FakeBillerGateway("TOPUPNET", supportsInquiry: false));
-}
+// Biller Factory + Adapters (one HttpClient-backed adapter per biller; no FakeBillerGateway).
+builder.Services.AddScoped<IBillerGatewayFactory, BillerGatewayFactory>();
+builder.Services.AddHttpClient<IBillerGateway, ElectroCoGateway>(client =>
+    client.BaseAddress = new Uri(builder.Configuration["Billers:ElectroCo:BaseUrl"] ?? "http://localhost:8081"));
+builder.Services.AddHttpClient<IBillerGateway, AquaCoGateway>(client =>
+    client.BaseAddress = new Uri(builder.Configuration["Billers:AquaCo:BaseUrl"] ?? "http://localhost:8082"));
+builder.Services.AddHttpClient<IBillerGateway, TopUpNetGateway>(client =>
+    client.BaseAddress = new Uri(builder.Configuration["Billers:TopUpNet:BaseUrl"] ?? "http://localhost:8083"));
 
 // Payments. Scoped, because they use the DbContext.
 builder.Services.AddScoped<FeeQuoteService>();
 builder.Services.AddScoped<SystemAccountProvider>();
-builder.Services.AddScoped<IPaymentEventHandler, LoggingPaymentEventHandler>(); // TEMPORARY, replaced by Notifications
+builder.Services.AddSingleton<INotificationSender, LoggingSmsSender>();
+builder.Services.AddSingleton<INotificationSender, LoggingPushSender>();
+builder.Services.AddScoped<INotificationStore, EfNotificationStore>();
+builder.Services.AddScoped<NotificationDispatcher>();
+builder.Services.AddScoped<IPaymentEventHandler, PaymentNotificationHandler>();
 builder.Services.AddScoped<IPaymentEventPublisher, InProcessPaymentEventPublisher>();
 builder.Services.AddScoped<PaymentOutcomeService>();
 builder.Services.AddScoped<PaymentService>();
 builder.Services.AddScoped<RefundService>();
 builder.Services.AddScoped<AccountBlockService>();
 builder.Services.AddScoped<TopUpNetCallbackService>();
+builder.Services.AddScoped<IReQueryCommandStore, EfReQueryCommandStore>();
+builder.Services.AddHostedService<UnknownPaymentReQueryJob>();
 builder.Services.AddSingleton<ISettlementFileParser, CsvSettlementFileParser>();
 builder.Services.AddSingleton<ISettlementFileParser, JsonSettlementFileParser>();
 builder.Services.AddScoped<ReconciliationService>();

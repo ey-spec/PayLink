@@ -15,6 +15,36 @@ services:
       timeout: 3s
       retries: 10
 
+  electroco:
+    build:
+      context: .
+      dockerfile: src/PayLink.MockBillers/Dockerfile
+    environment:
+      BILLER_MODE: ELECTROCO
+      ASPNETCORE_URLS: http://+:8081
+    ports:
+      - "8081:8081"
+
+  aquaco:
+    build:
+      context: .
+      dockerfile: src/PayLink.MockBillers/Dockerfile
+    environment:
+      BILLER_MODE: AQUACO
+      ASPNETCORE_URLS: http://+:8082
+    ports:
+      - "8082:8082"
+
+  topupnet:
+    build:
+      context: .
+      dockerfile: src/PayLink.MockBillers/Dockerfile
+    environment:
+      BILLER_MODE: TOPUPNET
+      ASPNETCORE_URLS: http://+:8083
+    ports:
+      - "8083:8083"
+
   api:
     build:
       context: .
@@ -23,9 +53,19 @@ services:
       - "8080:8080"
     environment:
       ConnectionStrings__Default: "Host=db;Port=5432;Database=${POSTGRES_DB:-paylink};Username=${POSTGRES_USER:-paylink};Password=${POSTGRES_PASSWORD:-paylink_dev_password}"
+      Billers__ElectroCo__BaseUrl: "http://electroco:8081"
+      Billers__AquaCo__BaseUrl: "http://aquaco:8082"
+      Billers__TopUpNet__BaseUrl: "http://topupnet:8083"
+      Billers__TopUpNet__CallbackUrl: "http://api:8080/api/v1/callbacks/topupnet"
     depends_on:
       db:
         condition: service_healthy
+      electroco:
+        condition: service_started
+      aquaco:
+        condition: service_started
+      topupnet:
+        condition: service_started
 
 volumes:
   pgdata:
